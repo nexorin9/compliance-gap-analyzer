@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>等级评审合规差距分析器</title>
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>等级评审合规差距分析器</h1>
+            <p>医院等级评审条款智能分析工具</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <button id="nav-standards" class="active" onclick="showPage('standards')">条款查询</button>
+            <button id="nav-analyze" onclick="showPage('analyze')">差距分析</button>
+            <button id="nav-reports" onclick="showPage('reports')">分析报告</button>
+        </nav>
+
+        <!-- 条款查询页面 -->
+        <div id="page-standards">
+            <div class="card">
+                <div class="card-title">评审条款库</div>
+                <div class="category-tabs" id="category-tabs">
+                    <button class="category-tab active" data-category="all">全部</button>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <input type="text" id="search-input" placeholder="搜索条款名称、关键词..." oninput="filterClauses()">
+                </div>
+                <div id="clause-list" class="clause-list">
+                    <div class="loading">加载中</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 差距分析页面 -->
+        <div id="page-analyze" class="hidden">
+            <div class="card">
+                <div class="card-title">上传科室现状数据</div>
+                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-hint">点击或拖拽上传CSV文件</div>
+                    <div class="upload-hint" style="font-size: 12px; margin-top: 8px; color: #999;">
+                        格式：条款ID, 当前等级, 自评说明
+                    </div>
+                </div>
+                <input type="file" id="file-input" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+                <div id="file-name" style="margin-top: 12px; color: #1890ff;"></div>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>科室名称</label>
+                    <input type="text" id="department-name" value="科室自评" placeholder="请输入科室名称">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="use-llm"> 启用LLM深度分析（需要配置API Key）
+                    </label>
+                </div>
+                <button class="btn btn-primary" id="analyze-btn" onclick="startAnalysis()" disabled>
+                    开始分析
+                </button>
+                <div id="analyze-error" class="error-msg hidden"></div>
+                <div id="analyze-success" class="success-msg hidden"></div>
+            </div>
+        </div>
+
+        <!-- 分析报告页面 -->
+        <div id="page-reports" class="hidden">
+            <button class="btn btn-secondary back-btn" onclick="showPage('analyze')">← 重新分析</button>
+
+            <div id="report-container">
+                <div class="card">
+                    <div class="card-title">选择报告</div>
+                    <div id="report-list">
+                        <div class="loading">加载中</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="report-detail" class="hidden">
+                <div class="card">
+                    <div class="card-title" id="report-title">差距分析报告</div>
+                    <div class="report-summary" id="report-summary"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">差距明细</div>
+                    <div id="gap-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">分类汇总</div>
+                    <div id="category-summary"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 条款详情弹窗 -->
+    <div id="clause-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-clause-title">条款详情</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-clause-content"></div>
+        </div>
+    </div>
+
+    <script src="static/js/app.js"></script>
+</body>
+</html>
